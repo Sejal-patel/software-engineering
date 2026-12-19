@@ -1,11 +1,14 @@
 package Multithreading;
 
+import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class Client {
     
-    public static void main(String[] args) {
+    public static void main(String[] args) throws ExecutionException, InterruptedException{
         
         System.out.println("Multithreading Client Started");
         System.out.println("Hellow World - Thread name : " + Thread.currentThread().getName());
@@ -24,13 +27,39 @@ public class Client {
         //     t.start();
         // }
 
-        ExecutorService ex = Executors.newFixedThreadPool(5);
-        
-        for (int i = 1; i <= 10; i++) {
+        // ExecutorService fixedEx = Executors.newFixedThreadPool(5);
+        // for (int i = 1; i <= 100000; i++) {
 
-            NumberPrinter numberPrinter = new NumberPrinter(i);
-            ex.submit(numberPrinter);
-        }
-        ex.shutdown(); // once all the tasks are submitted, shutdown the executor service. otherwise the program will not terminate.
+        //     NumberPrinter numberPrinter = new NumberPrinter(i);
+        //     fixedEx.execute(numberPrinter);
+        // }
+        // fixedEx.shutdown(); // once all the tasks are submitted, shutdown the executor service. otherwise the program will not terminate.
+
+        // ExecutorService cachedEx = Executors.newCachedThreadPool();
+        // for (int i = 1; i <= 100000; i++) {
+        //     NumberPrinter numberPrinter = new NumberPrinter(i);
+        //     cachedEx.execute(numberPrinter);
+        // }
+        // cachedEx.shutdown();
+
+        // ExecutorService ex = Executors.newFixedThreadPool(5);
+        // NumberMultiplier numberMultiplier = new NumberMultiplier(6);
+        // Future<Integer> future = ex.submit(numberMultiplier);
+        // System.out.println("Submitted NumberMultiplier task to executor service");
+        // int result = future.get(); // this will block the main thread until the result is available
+        // System.out.println("Result: " + result);
+        // ex.shutdown();
+
+        List<Integer> arrayToSort = List.of(5, 3, 8, 1, 2); // example array to sort
+        ExecutorService ex = Executors.newCachedThreadPool();
+        Sorter sorter = new Sorter(arrayToSort, ex);
+
+        Future<List<Integer>> sortedFuture = ex.submit(sorter);
+
+        List<Integer> sortedArray = sortedFuture.get();
+        System.out.println("Sorted Array: " + sortedArray);
+        ex.shutdown();
+
+
     }   
 }

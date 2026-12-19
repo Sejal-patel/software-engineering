@@ -64,4 +64,33 @@ Why t.start() and why not t.run():
 - ExecuterService is used to create the thread pools
 - after thread pool is created, assign task to the thread pool which will then assign the task to the available thread. this is done using submit() method.
 
+    - Fixed Thread Pool:
+        - creates a specified fixed number of threads called worker threads.
+        - when a new task comes and if no threads are available then the task gets stored in worker queue and worker queue is unbound.
+        - when ever a worker thread gets free, a task is assigned to that thread.
+        - Threads are reused hence reduces the overhead.
+        - How to choose the number of threads to create? we do performance testing with different number and choose best number.
+
+    - Cached Thread Pool:
+        - No upper bound in thread creation.
+        - Whenever a new task comes a new thread is created, if no thread is free. If a thread is available then it doesn't create a new thread.
+        - There wont be a worker queue here.
+        - it performs worst for huge tasks. As it creates new threads, maintains thread pool, also checks if thread is available.
+        - When we have I/O bound task, we cant wait for any thread availability then we need cached pool. we can keep user's waiting. we also need cached pool for short lived task.
+
+    I/O bound tasks are the one which requires user input to give output. Hence print is not I/O task, it is CPU task.
+
+### Callables
+
+- it is used when we want return value.
+- it provides call() which can return a value of the type defined by you. call() provides a generic return type hence you need to specify the return value type when you define it.
+- we submit the task and get a Future object whcih is promise in the form of future token, when we give the future token to get the return value.
+- Pizza analogy: you submit an pizza order, they give you a promse in the form of token that they will give you pizza in future when ready.
+- when the pizza will be ready, you give the token and get the pizza.
+
+- You use execute when you dont want to block a thread i.e when you dont want to wait for any return value, you use submit when you want to block a thread and wait to get a return value from another thread task.
+
+### Problem of synchronization
+
+- when a adder thread and subtractor thread run parallely, and switching out of thread from core, the thread might read wrong values and update wrong values.
 
