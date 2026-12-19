@@ -89,6 +89,7 @@ Why t.start() and why not t.run():
 - when the pizza will be ready, you give the token and get the pizza.
 
 - You use execute when you dont want to block a thread i.e when you dont want to wait for any return value, you use submit when you want to block a thread and wait to get a return value from another thread task.
+- when you use runnable interface, then once adder finishes the task then it will not wait for subtracter thread, the main thread will proceed and complete.
 
 ### Problem of synchronization
 
