@@ -95,3 +95,68 @@ Why t.start() and why not t.run():
 
 - when a adder thread and subtractor thread run parallely, and switching out of thread from core, the thread might read wrong values and update wrong values.
 
+- Race condition: both threads are racing to complete their task.
+- Critical section: piece of code where threads are tryign to access some shared value or resources.
+- Context switching: threads swithced any time during the thread doing the task hence leaves the task incomplete.
+
+Locking: we can solve this problem using lock.
+Adder comes and gets the lock and manipulates the value and get switched out. Subtractor comes but it cant access the shared resource as the Adder has not released the lock.
+
+lock()
+value
+unlock()
+
+this i called explicit locking and can have human error when programmer forget to unlock.
+
+syntactical sugar: synchronized(value) : takes care of both locking and unlocking.
+you do not need Lock object.
+if the task is not completed yet it will release the lock after some time. (Need to check fact)
+
+- when we have a block of code to be synchronized then you can create a function of that block of code and make it a synchronized method.
+- synchronized is actually applied on the object so in practice the object of Value gets locked so when Adder thread has locked the Value object then subtract cannot get Value object to call decrement().
+
+
+### Producer and Consumer problem:
+
+- We have a store with 5 slots.
+- We create 8 producers to produce items inside a store.
+- We create 20 consumers to consume the produced item.
+- such that at any time either a producer can produce an item in any slot if we have an empty slot (items < 5) or a consumer can consume an item in a slot if atleast 1 slot has an item (items > 0). Both cannot enter a slot together to produce and consume at a time.
+- So this way, at any time, we can only have total of 5 threads i.e (producer + consumer) <= 5
+- When we synchronize the item producing and item consuming block, i.e lock the store object, it locks entre store so at any time only one thread can be inside the store although we can have max 5 threads. Also, now the production and consumption has become a sequential job.
+
+- **Mutex** : Mutual exclusion, only one thread is allowed inside the critical section. all synchronized blocks allow only 1 thread inside the critical section.
+- Above implementation is a mutex, but we want to have more than 1 thread inside the store(monitor) at any given time. Hence, we need semaphores. 
+
+### Semaphores
+
+- When you want to allow multiple threads inside critical section then you implement semaphores.
+
+- when store opens, we can have 5 producers and 0 consumers.
+In a producer task:
+    - when a producer enter a slot in store, we decrement producer as now only 4 producers are remained to enter the store.
+    - Entered producer will add an item.
+    - Now since an item is available to consume, we can allow the consumer to consume an item so we increment the consumer.
+In a consumer task:
+    - since a consumer will consume an item, so we decrement the consumer.
+    - remove an item.
+    - now since after consumer consumed an item, an empty slot is created so we can allow a producer to produce an item so we increment the producer.
+    - Technically, semaphores are the locks, so when a producer enters the store, we say a lock is acquired and it produces an item, and then an item is available for consumer to consume so we signal the consumer.
+    - So a decrement operation is said to acquire lock and increment is said to signal or release the lock on the critical section or monitor.
+
+Basically, in each task we update the count of producer and consumer, so that, a producer task thread can notify the other task that x number of consumers can consume the items at this instance of time and we notify the producer task thread that the consumer has consumed an item so at this instance of time x number of producers canbe allowed to enter store to produce an item.
+
+    - List<Object> items; // not thread safe, so although we use semaphores , at any time we multiple producer threads, which reads the same index and try to add an item at same index. similarly, consumer will try to remive item from list.
+    - Although, we use semaphores we are not able to avoid the race condition on the list object and list object is still our shared object. Which means, semaphores only controls the number of threads inside the shared object. Also when you want to control the sequencing or order of execution of tasks then we als owe can control it using semaphores. 
+
+### Practical use cases:
+
+- Semaphores: we want to limit the database connections to 1000, so we can create a connect semaphore to 1000 and release semaphore to 0, so when you make 1 DB connection, we acquire 1 connect semaphore and perform queries and then release the release semaphore.
+- 
+
+### Doubts
+
+- if we have Object class which can hold every type of object then why do we need generics
+- difference between mutex & semphore.
+- if we want to use thread safe data structure, then we use concurrent DS, so semaphore is also doing a synchronization along with the control the number of threads and execution sequence.
+- is it always any object that we want to synchornize or some set of instructions like printing foo and the bar.
